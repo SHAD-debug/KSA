@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🇸🇦 لعبة ملوك السعودية - اليوم الوطني</title>
+  <style>
+    body {
+      font-family: "Cairo", Arial, sans-serif;
+      direction: rtl;
+      background: linear-gradient(to bottom, #006c35, #00994c);
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+      background-attachment: fixed;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 12px;
+      max-width: 750px;
+      margin: auto;
+      padding: 20px;
+      color: #222;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      background: #006c35;
+      color: #fff;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .options button:hover {
+      background: #00994c;
+    }
+    .achievements {
+      background: #e8f5e9;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      text-align: right;
+      color: #064420;
+    }
+    .achievements img {
+      display: block;
+      margin: 12px auto 0;
+      max-width: 300px;
+      border-radius: 8px;
+      border: 3px solid #006c35;
+    }
+    #startBtn {
+      display: block;
+      margin: auto;
+      background: #fff;
+      color: #006c35;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    #startBtn:hover {
+      background: #00994c;
+      color: #fff;
+    }
+    #musicBtn {
+      background: #fff;
+      color: #006c35;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+    #musicBtn:hover {
+      background: #00994c;
+      color: #fff;
+    }
+    #feedback div { margin-bottom: 10px; }
+    .correction {
+      color: #b71c1c;
+      font-weight: bold;
+      margin-top: 6px;
+    }
+    #endPage {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+    #endPage h3 {
+      color: #006c35;
+    }
+    .gallery {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .gallery div {
+      width: 160px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.2);
+      font-size: 14px;
+      color: #222;
+    }
+    .gallery img {
+      width: 100%;
+      border-radius: 8px;
+      border: 2px solid #006c35;
+      margin-bottom: 5px;
+    }
+    .thanks {
+      margin-top: 25px;
+      background: #fff;
+      color: #006c35;
+      padding: 15px;
+      border-radius: 10px;
+      font-weight: bold;
+      box-shadow: 0 0 8px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <h2>95 عزنا بطبعنا - اليوم الوطني </h2>
+  <div class="card">
+    <div id="stage" style="display:none;">
+      <p id="kingName"></p>
+      <p id="question"></p>
+      <div class="options" id="options"></div>
+      <div id="feedback"></div>
+    </div>
+    <div id="endPage">
+      <h3>🎉 انتهت اللعبة 🇸🇦</h3>
+      <p>اللهم احفظ وطننا المملكة العربية السعودية، واجعله آمنًا مطمئنًاوسائر بلاد المسلمين.</p>
+      <div class="gallery" id="gallery"></div>
+      <div class="thanks">
+        إعداد الطالبة: <span style="color:#000;">شهد القرشي</span><br>
+        شكر خاص لـ <span style="color:#000;">نادي البرمجة</span>
+      </div>
+    </div>
+    <div style="margin-top:12px;text-align:center;">
+      <button id="startBtn">ابدأ اللعبة</button>
+      <button id="musicBtn">🎶 تشغيل الموسيقى</button>
+    </div>
+  </div>
+
+  <!-- الأصوات -->
+  <audio id="correctSound" src="https://www.soundjay.com/human/applause-8.mp3"></audio>
+  <audio id="wrongSound" src="https://www.soundjay.com/button/beep-07.mp3"></audio>
+  <audio id="bgMusic" src="نغمة وطنية ٨٩.mp3" loop></audio>
+
+  <script>
+    const kings = [
+      {
+        name: "الملك عبدالعزيز (المؤسس)",
+        years: "1902 - 1953",
+        question: "ما أبرز إنجاز للملك عبدالعزيز؟",
+        options: ["توحيد نجد والحجاز وتأسيس المملكة", "إصلاح التعليم عام 1990", "إطلاق رؤية 2030"],
+        correct: 0,
+        achievements: "أمؤسس المملكة العربية السعودية الحديثة ومن اهم نجازاته فتح مدينة الرياض عام ١٩٠٢ وأسس مجلس الشورى وتأسست في عهده الخطوط السعودية",
+        img:"photo_2025-09-23_01-02-19.jpg",
+      },
+      {
+        name: "الملك سعود",
+        years: "1953 - 1964",
+        question: "ماذا تميز عهد الملك سعود؟",
+        options: ["بناء أول جامعة وهي جامعة الملك سعود","توحيد البلاد","التعليم"],
+        correct: 0,
+        achievements: "أسس جامعة الملك سعود كأول جامعة في المملكة، ومن اهم إنجازاته اتباعه لسياسة التعليم بكافه مجالاته افتتح اول جامعه في الجزيرة العربية وهي جامعة الملك سعود في الرياض كما أسس العديد من المستشفياتة.",
+        img: "photo_2025-09-23_01-02-17.jpg",
+      },
+      {
+        name: "الملك فيصل",
+        years: "1964 - 1975",
+        question: "ما الإنجاز الأبرز للملك فيصل؟",
+        options: [" افتتاح جامعة الملك عبدالله", "حظر تصدير النفط اثناء حرب 1973", "إطلاق أول أقمار صناعية"],
+        correct: 1,
+        achievements: "من إنجازاته الاستفادة من دخل النفط ووضع برنامج شامل للبحث عن المياه بالاستعانه بشركات استثمارية عالمية كما امتدّت في عهده شبكات الطرق وقام بتأسيس مستشفى الملك فيصل التخصصي في الرياض عرف بمواقفه الحازمة، وخصوصًا حظر تصدير النفط أثناء حرب أكتوبر 1973 دعمًا للعرب.",
+        img: "photo_2025-09-23_01-02-14.jpg",
+      },
+      {
+        name: "الملك خالد",
+        years: "1975 - 1982",
+        question: "من إنجازات الملك خالد؟",
+        options: ["تاسيس الدولة السعودية الاولى", "إطلاق رؤية 2030ى","التوسع في انشاء الجامعات والمستشفيات"],
+        correct: 2,
+        achievements: "شهدت المملكة في عهده ازدهار اقتصادي كبير بسبب ارتفاع أسعار النفط، والتوسع في التعليم والصحة.",
+        img: "photo_2025-09-23_01-02-21.jpg"
+      },
+      {
+        name: "الملك فهد",
+        years: "1982 - 2005",
+        question: "ما أبرز ما عُرف به عهد الملك فهد؟",
+        options: ["إطلاق اكبر توسعة للحرمين الشريفين", "بداية التوحيد", "حظر النفط 1973"],
+        correct: 0,
+        achievements: "أطلق على نفسه لقب خادم الحرمين الشريفين، وتم في عهده تطوير الحرمين الشريفين بشكل كبير، وقيادة المملكة خلال حرب الخليج الثانية.",
+        img: "photo_2025-09-23_01-02-24.jpg"
+      },
+      {
+        name: "الملك عبدالله",
+        years: "2005 - 2015",
+        question: "ما من أبرز إنجازات الملك عبدالله؟",
+        options: ["عقد اتفاقية ارامكو للبترول", "اطلق برنامج استحداث الابتعاث الخارجي", "حظر النفط 1973"],
+        correct: 1,
+        achievements: "أسس جامعة الملك عبدالله للعلوم والتقنية (كاوست)، وركز على تطوير التعليم والاقتصاد.",
+        img: "photo_2025-09-23_01-02-23.jpg"
+      },
+      {
+        name: "الملك سلمان",
+        years: "2015 - حتى الآن",
+        question: "ما أبرز ملامح عهد الملك سلمان؟",
+        options: ["إطلاق رؤية 2030 بقيادة ولي العهد", "حظر النفط 1973", "بداية التوحيد"],
+        correct: 0,
+        achievements: "شهدت المملكة في عهده إطلاق رؤية 2030 بقيادة ولي العهد الأمير محمد بن سلمان، مع تحديثات كبيرة في الاقتصاد والمجتمع.",
+        img: "photo_2025-09-23_01-02-26.jpg"
+      }
+    ];
+
+    let idx = 0;
+    const kingName = document.getElementById('kingName');
+    const question = document.getElementById('question');
+    const optionsDiv = document.getElementById('options');
+    const feedback = document.getElementById('feedback');
+    const startBtn = document.getElementById('startBtn');
+    const correctSound = document.getElementById('correctSound');
+    const wrongSound = document.getElementById('wrongSound');
+    const bgMusic = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    const endPage = document.getElementById('endPage');
+    const gallery = document.getElementById('gallery');
+
+    function showKing(i) {
+      feedback.innerHTML = '';
+      const k = kings[i];
+      kingName.textContent = "👑 " + k.name + " (" + k.years + ")";
+      question.textContent = k.question;
+      optionsDiv.innerHTML = '';
+      k.options.forEach((opt, j) => {
+        const btn = document.createElement('button');
+        btn.textContent = (j+1) + ") " + opt;
+        btn.onclick = () => handleAnswer(j);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(chosen) {
+      const k = kings[idx];
+      let correctAnswer = k.options[k.correct];
+      let resultHTML = `<div class="achievements">
+                          <strong>${k.name}</strong><br/>
+                          مدة الحكم: ${k.years}<br/>
+                          الإنجازات: ${k.achievements}
+                          <img src="${k.img}" alt="${k.name}">
+                        </div>`;
+
+      if (chosen === k.correct) {
+        correctSound.play();
+        feedback.innerHTML = `<div style="color:green;font-weight:bold;">✔ إجابة صحيحة!</div>` + resultHTML;
+      } else {
+        wrongSound.play();
+        feedback.innerHTML = `<div style="color:red;font-weight:bold;">✘ إجابة خاطئة</div>
+                              <div class="correction">الإجابة الصحيحة: ${correctAnswer}</div>` + resultHTML;
+      }
+
+      setTimeout(() => {
+        idx++;
+        if (idx < kings.length) {
+          showKing(idx);
+        } else {
+          showEndPage();
+        }
+      }, 5000);
+    }
+
+    function showEndPage() {
+      document.getElementById('stage').style.display = "none";
+      endPage.style.display = "block";
+      gallery.innerHTML = "";
+      kings.forEach(k => {
+        gallery.innerHTML += `<div>
+                                <img src="${k.img}" alt="${k.name}">
+                                <strong>${k.name}</strong><br/>
+                                <small>${k.years}</small>
+                              </div>`;
+      });
+    }
+
+    startBtn.onclick = () => {
+      idx = 0;
+      document.getElementById('stage').style.display = "block";
+      endPage.style.display = "none";
+      showKing(0);
+    };
+
+    musicBtn.onclick = () => {
+      if (bgMusic.paused) {
+        bgMusic.play();
+        musicBtn.textContent = "🔇 إيقاف الموسيقى";
+      } else {
+        bgMusic.pause();
+        musicBtn.textContent = "🎶 تشغيل الموسيقى";
+      }
+    };
+  </script>
+</body>
+</html>
